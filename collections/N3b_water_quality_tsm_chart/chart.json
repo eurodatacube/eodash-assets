@@ -30,6 +30,26 @@
     },
     {
       "mark": "rule",
+      "transform": [
+        {
+          "impute": "measurement_value",
+          "key": "time",
+          "groupby": ["eo_sensor"],
+          "value": null
+        },
+        {
+          "calculate": "datum.eo_sensor + ': ' + (isValid(toNumber(datum.measurement_value)) ? format(toNumber(datum.measurement_value), '.6~g') + '%' : 'No reading')",
+          "as": "sensor_reading"
+        },
+        {
+          "aggregate": [{"op": "values", "as": "sensor_readings"}],
+          "groupby": ["time"]
+        },
+        {
+          "calculate": "join(pluck(datum.sensor_readings, 'sensor_reading'), '; ')",
+          "as": "readings_by_sensor"
+        }
+      ],
       "params": [
         {
           "name": "hover",
@@ -49,13 +69,8 @@
           "condition": {"empty": false, "param": "hover", "value": 0.3}
         },
         "tooltip": [
-          {"type": "nominal", "field": "eo_sensor", "title": "Sensor"},
-          {
-            "type": "quantitative",
-            "field": "measurement_value",
-            "title": "TSM Anomaly [%]"
-          },
-          { "field": "time", "type": "temporal", "title": "Date", "format": "%Y-%m-%d" }
+          { "field": "time", "type": "temporal", "title": "Date", "format": "%Y-%m-%d" },
+          { "field": "readings_by_sensor", "type": "nominal", "title": "TSM Anomaly [%]" }
         ]
       }
     }
